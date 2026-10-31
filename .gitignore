@@ -1,0 +1,39 @@
+# Upstream Reference (Untouched original repository)
+upstream-reference/
+
+# Gradle build outputs and caches
+.gradle/
+build/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Log files
+*.log
+
+# Environment & secret files
+.env
+.env.*
+*.env
+
+# Local database files
+*.db
+*.h2.db
+*.mv.db
+*.trace.db
+
+# Temporary & backup files
+*.tmp
+*.bak
+*.swp
+*~

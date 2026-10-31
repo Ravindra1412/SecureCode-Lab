@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureCode Lab — Error</title>
+</head>
+<body>
+    <header>
+        <h1>SecureCode Lab</h1>
+        <p>Application Security Testing &amp; Research Platform</p>
+    </header>
+
+    <main>
+        <section aria-labelledby="error-heading">
+            <h2 id="error-heading">An Error Occurred</h2>
+            <p>The requested operation could not be completed.</p>
+            <p th:if="${status}">Status: <strong th:text="${status}">500</strong> <span th:if="${error}" th:text="'— ' + ${error}"></span></p>
+        </section>
+
+        <section aria-labelledby="nav-heading">
+            <h3 id="nav-heading">Navigation</h3>
+            <nav aria-label="Error Navigation">
+                <ul>
+                    <li><a th:href="@{/}">Return to Dashboard</a></li>
+                    <li><a th:href="@{/login}">Back to Login</a></li>
+                </ul>
+            </nav>
+        </section>
+    </main>
+
+    <footer>
+        <hr/>
+        <p><small>&copy; 2026 SecureCode Lab Contributors — Distributed under the Apache License, Version 2.0</small></p>
+    </footer>
+</body>
+</html>

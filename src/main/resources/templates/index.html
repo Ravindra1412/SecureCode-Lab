@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureCode Lab — Security Dashboard</title>
+</head>
+<body>
+    <header>
+        <h1>SecureCode Lab</h1>
+        <p>Application Security Testing &amp; Research Platform</p>
+    </header>
+
+    <main>
+        <section aria-labelledby="status-heading">
+            <h2 id="status-heading">Security Baseline Status</h2>
+            <p>Active defenses: BCrypt password hashing, role-based authorization, sliding-window rate limiting, and structured audit logging.</p>
+        </section>
+
+        <section aria-labelledby="nav-heading">
+            <h2 id="nav-heading">Platform Navigation</h2>
+            <nav aria-label="Main Navigation">
+                <ul>
+                    <li>
+                        <a th:href="@{/register}">User Registration</a>
+                        <span>— Register a new account with password policy enforcement</span>
+                    </li>
+                    <li>
+                        <a th:href="@{/admin}">Administrative Console</a>
+                        <span>— Access restricted resources (ROLE_ADMIN required)</span>
+                    </li>
+                </ul>
+            </nav>
+        </section>
+
+        <section aria-labelledby="session-heading">
+            <h2 id="session-heading">Session Management</h2>
+            <p>End the current authenticated session and invalidate active session credentials.</p>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" id="logout-button">Log out</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <hr/>
+        <p><small>&copy; 2026 SecureCode Lab Contributors — Distributed under the Apache License, Version 2.0</small></p>
+    </footer>
+</body>
+</html>

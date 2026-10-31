@@ -1,0 +1,78 @@
+SecureCode Lab — Application Security Testing Platform
+Copyright (c) 2026 SecureCode Lab Contributors
+
+This product includes software developed as part of SecureCode Lab under
+the Apache License 2.0.
+
+===============================================================================
+Historical Reference & Upstream Attribution
+===============================================================================
+
+During early exploration, SecureCode Lab referenced architectural patterns
+and concepts from the official Spring Security Samples project:
+  Repository: https://github.com/spring-projects/spring-security-samples
+  Sample: servlet/spring-boot/java/hello-security-explicit
+
+Original sample copyright:
+  Copyright 2002-2024 the original author or authors.
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at:
+      https://www.apache.org/licenses/LICENSE-2.0
+
+All application components initially informed by this starter sample were
+independently reimplemented to meet SecureCode Lab's own functional and
+security requirements:
+  - src/main/java/org/securecode/lab/config/SecurityConfiguration.java
+  - src/main/java/org/securecode/lab/controller/HomeController.java
+  - src/main/resources/templates/index.html
+  - src/test/java/org/securecode/lab/SecureCodeLabApplicationTests.java
+
+The final source review identified no retained upstream application code or
+upstream copyright headers in the active src/ tree.
+
+===============================================================================
+Independent Contributions
+===============================================================================
+
+All application-specific source code, architectural components, domain logic,
+configuration, and automated test suites were independently authored for
+SecureCode Lab under the Apache License 2.0:
+  - Database authentication and JPA user persistence (Stage 2)
+  - Secure registration, password policy, and validation sanitization (Stages 3 & 5)
+  - Role-Based Access Control and authorization infrastructure (Stage 4)
+  - PostgreSQL containerization and Flyway migration verification (Stage 6)
+  - Security audit logging and log-forging sanitization (Stage 7)
+  - Session fixation defense, strict cookie policy, and CSRF protection (Stage 9)
+  - Sliding-window in-memory rate limiting and abuse defense (Stage 10)
+  - Security boundary integration tests and exploit validation suite (Stage 11)
+  - Content Security Policy (CSP) and Referrer-Policy browser hardening (Stage 12)
+  - Independent reimplementation of core configuration, views, and test suites
+
+===============================================================================
+Third-Party Dependencies
+===============================================================================
+
+This project utilizes third-party open-source libraries and frameworks as
+external binary dependencies, including:
+  - Spring Framework, Spring Boot, Spring Security (Apache-2.0)
+  - Hibernate ORM / Jakarta Persistence (LGPL-2.1-only / EPL-2.0 / BSD-3-Clause)
+  - PostgreSQL JDBC Driver (BSD-2-Clause)
+  - Flyway Core (Apache-2.0)
+  - Thymeleaf (Apache-2.0)
+  - SLF4J / Logback (MIT / EPL-1.0 / LGPL-2.1)
+  - H2 Database Engine (MPL-2.0 / EPL-1.0)
+  - JUnit Jupiter / Mockito (EPL-2.0 / MIT)
+
+Each third-party dependency remains governed by its respective license.
+
+===============================================================================
+Disclaimer & Trademark Notice
+===============================================================================
+
+This project is an independent educational and application security learning
+initiative. It is not affiliated with, endorsed by, sponsored by, or maintained
+by the Spring Framework project, VMware, Broadcom, or their affiliates.
+
+Spring, Spring Boot, and Spring Security are trademarks of Broadcom Inc.
+or its subsidiaries.

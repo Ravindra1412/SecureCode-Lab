@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SecureCode Lab — User Registration</title>
+</head>
+<body>
+    <h1>SecureCode Lab</h1>
+    <h2>User Registration</h2>
+
+    <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+        <div>
+            <label for="username">Username:</label><br/>
+            <input type="text" id="username" th:field="*{username}" required />
+            <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}" style="color:red;"></span>
+        </div>
+        <br/>
+        <div>
+            <label for="password">Password (8-64 characters, max 72 UTF-8 bytes):</label><br/>
+            <input type="password" id="password" th:field="*{password}" required />
+            <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" style="color:red;"></span>
+        </div>
+        <br/>
+        <div>
+            <label for="confirmPassword">Confirm Password:</label><br/>
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" required />
+            <span th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" style="color:red;"></span>
+        </div>
+        <br/>
+        <div>
+            <button type="submit">Register</button>
+        </div>
+    </form>
+    <br/>
+    <p>Already have an account? <a th:href="@{/login}">Back to Login</a></p>
+</body>
+</html>

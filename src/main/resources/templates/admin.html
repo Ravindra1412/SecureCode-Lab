@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SecureCode Lab — Admin Console</title>
+</head>
+<body>
+    <h1>SecureCode Lab</h1>
+    <h2>Admin Console</h2>
+    <p>Restricted Area: Access granted to <strong>ROLE_ADMIN</strong> only.</p>
+    <p>Welcome to the Administrative Dashboard.</p>
+    <br/>
+    <p><a th:href="@{/}">Back to Home</a></p>
+    <form th:action="@{/logout}" method="post">
+        <input type="submit" value="Log out" />
+    </form>
+</body>
+</html>
