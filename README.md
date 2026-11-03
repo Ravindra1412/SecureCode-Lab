@@ -4,7 +4,7 @@
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6.5.11-6DB33F?logo=springsecurity&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-153%20Passing-brightgreen?logo=junit5&logoColor=white)
-![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
+![License](https://img.shields.io/badge/License-Portfolio_Evaluation_%E2%80%94_All_Rights_Reserved-blue.svg)
 
 SecureCode Lab is an application security testing, research, and learning platform built with **Java 23**, **Spring Boot 3.5.16**, and **Spring Security 6.5.11**. It demonstrates defense-in-depth engineering practices, defensive programming patterns, and automated security verification.
 
@@ -507,7 +507,7 @@ SecureCode-Lab/
 ├── settings.gradle                               # Project configuration
 ├── gradlew / gradlew.bat                         # Gradle 8.10.2 wrapper scripts
 ├── gradle/wrapper/                               # Gradle wrapper JAR and properties
-├── LICENSE                                       # Apache License 2.0 text
+├── LICENSE                                       # Proprietary portfolio evaluation license
 ├── NOTICE                                        # Project attribution and provenance notice
 ├── README.md                                     # Core application documentation
 ├── docs/                                         # Specialized technical documentation
@@ -726,29 +726,24 @@ For deeper architectural, operational, and testing specifications, refer to the 
 
 ## 16. Author & Project Information
 
-- **Author:** Ravindra Swami
-- **GitHub Profile:** [Ravindra1412](https://github.com/Ravindra1412)
-- **Project Repository:** [SecureCode Lab](https://github.com/Ravindra1412/SecureCode-Lab)
+**Author:** Ravindra Swami
+
+**GitHub Profile:** https://github.com/Ravindra1412
+
+**Repository:** https://github.com/Ravindra1412/SecureCode-Lab
 
 ### Copyright & Ownership Notice
+
 Copyright (c) 2026 Ravindra Swami. All rights reserved.
 
-SecureCode Lab is an independently developed application-security portfolio project. Its application-specific functionality and security controls were developed for this project using Java, Spring Boot, and Spring Security.
-
-During development, the official [Spring Security Samples](https://github.com/spring-projects/spring-security-samples) repository was used as a technical reference. Four reference-informed files were independently reimplemented for this project's requirements, with appropriate attribution:
-- `src/main/java/org/securecode/lab/config/SecurityConfiguration.java`
-- `src/main/java/org/securecode/lab/controller/HomeController.java`
-- `src/main/resources/templates/index.html`
-- `src/test/java/org/securecode/lab/SecureCodeLabApplicationTests.java`
+SecureCode Lab is developed and maintained as an independent application-security engineering portfolio project. The project's original application code and project-specific materials are the intellectual property of the author, subject to the applicable rights of third-party components and reference-informed material.
 
 Third-party frameworks, libraries, and dependencies remain subject to their respective licenses.
 
-### License & Attribution
-SecureCode Lab is distributed under the **[Apache License, Version 2.0](LICENSE)** (`Apache-2.0`).
+During development, the official Spring Security Samples repository was used as a technical reference. Applicable attribution and license notices for reference-informed material are retained in the repository.
 
-For complete license terms and third-party attribution details, see **[LICENSE](LICENSE)** and **[NOTICE](NOTICE)**.
+### Portfolio Evaluation License
 
-### Disclaimer & Trademark Notice
-SecureCode Lab is an independent educational application-security project. It is **not** affiliated with, endorsed by, sponsored by, or maintained by Broadcom, VMware, or the Spring Framework project.
+The project is publicly available for portfolio review and recruitment evaluation. Use of the author's original work is governed by the repository's `LICENSE` file.
 
-*Spring*, *Spring Boot*, and *Spring Security* are trademarks of their respective owners.
+For third-party attribution and dependency information, see `NOTICE`.

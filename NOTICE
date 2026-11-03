@@ -1,8 +1,9 @@
 SecureCode Lab — Application Security Testing Platform
-Copyright (c) 2026 SecureCode Lab Contributors
+Copyright (c) 2026 Ravindra Swami. All rights reserved.
 
-This product includes software developed as part of SecureCode Lab under
-the Apache License 2.0.
+The original application source code, architecture, configuration, and documentation
+are the intellectual property of Ravindra Swami, licensed exclusively for portfolio
+evaluation.
 
 ===============================================================================
 Historical Reference & Upstream Attribution
@@ -36,8 +37,8 @@ Independent Contributions
 ===============================================================================
 
 All application-specific source code, architectural components, domain logic,
-configuration, and automated test suites were independently authored for
-SecureCode Lab under the Apache License 2.0:
+configuration, and automated test suites were independently authored by
+Ravindra Swami for SecureCode Lab:
   - Database authentication and JPA user persistence (Stage 2)
   - Secure registration, password policy, and validation sanitization (Stages 3 & 5)
   - Role-Based Access Control and authorization infrastructure (Stage 4)

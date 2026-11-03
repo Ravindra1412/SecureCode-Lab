@@ -1,7 +1,7 @@
 /*
  * SecureCode Lab — Application Security Testing Platform
- * Copyright (c) 2026 SecureCode Lab Contributors
- * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Ravindra Swami. All rights reserved.
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 package org.securecode.lab.bootstrap;
