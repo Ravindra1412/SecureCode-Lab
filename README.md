@@ -41,7 +41,7 @@ The platform provides a concrete implementation of database-backed authenticatio
 13. [Automated Testing & Verification Baseline](#13-automated-testing-verification-baseline)
 14. [Known Technical Limitations](#14-known-technical-limitations)
 15. [Specialized Technical Documentation](#15-specialized-technical-documentation)
-16. [Licensing & Project Provenance Attribution](#16-licensing-project-provenance-attribution)
+16. [Author & Project Information](#16-author-project-information)
 
 ---
 
@@ -724,27 +724,31 @@ For deeper architectural, operational, and testing specifications, refer to the 
 
 ---
 
-## 16. Licensing & Project Provenance Attribution
+## 16. Author & Project Information
 
-SecureCode Lab is open-source software licensed under the **[Apache License, Version 2.0](LICENSE)** (`Apache-2.0`).
+- **Author:** Ravindra Swami
+- **GitHub Profile:** [Ravindra1412](https://github.com/Ravindra1412)
+- **Project Repository:** [SecureCode Lab](https://github.com/Ravindra1412/SecureCode-Lab)
 
-### Provenance & Attribution
-During initial development, SecureCode Lab referenced architectural concepts from the official Spring Security Samples repository:
-- **Upstream Repository:** [spring-projects/spring-security-samples](https://github.com/spring-projects/spring-security-samples)
-- **Reference Sample:** `servlet/spring-boot/java/hello-security-explicit`
-- **Original Copyright:** Copyright &copy; 2002–2024 the original author or authors. Licensed under the Apache License, Version 2.0.
+### Copyright & Ownership Notice
+Copyright (c) 2026 Ravindra Swami. All rights reserved.
 
-All components initially informed by this starter sample were independently reimplemented to meet SecureCode Lab's own functional and security requirements:
+SecureCode Lab is an independently developed application-security portfolio project. Its application-specific functionality and security controls were developed for this project using Java, Spring Boot, and Spring Security.
+
+During development, the official [Spring Security Samples](https://github.com/spring-projects/spring-security-samples) repository was used as a technical reference. Four reference-informed files were independently reimplemented for this project's requirements, with appropriate attribution:
 - `src/main/java/org/securecode/lab/config/SecurityConfiguration.java`
 - `src/main/java/org/securecode/lab/controller/HomeController.java`
 - `src/main/resources/templates/index.html`
 - `src/test/java/org/securecode/lab/SecureCodeLabApplicationTests.java`
 
-The active `src/` tree contains no retained upstream application code or upstream copyright headers. SecureCode Lab's application-specific components—including its authentication and authorization configuration, registration workflow, security filters, rate-limiting mechanisms, audit logging, and automated tests—were developed for this project and are distributed under the Apache License 2.0. Third-party frameworks and libraries remain subject to their respective licenses.
+Third-party frameworks, libraries, and dependencies remain subject to their respective licenses.
+
+### License & Attribution
+SecureCode Lab is distributed under the **[Apache License, Version 2.0](LICENSE)** (`Apache-2.0`).
+
+For complete license terms and third-party attribution details, see **[LICENSE](LICENSE)** and **[NOTICE](NOTICE)**.
 
 ### Disclaimer & Trademark Notice
-SecureCode Lab is an independent educational and application security learning platform. It is **not** affiliated with, endorsed by, sponsored by, or maintained by VMware, Broadcom, the Spring Framework project, or any of their affiliates.
+SecureCode Lab is an independent educational application-security project. It is **not** affiliated with, endorsed by, sponsored by, or maintained by Broadcom, VMware, or the Spring Framework project.
 
-*Spring*, *Spring Boot*, and *Spring Security* are registered trademarks of Broadcom Inc. or its subsidiaries.
-
-For complete license terms, see **[LICENSE](LICENSE)**. For detailed attribution and dependency notices, see **[NOTICE](NOTICE)**.
+*Spring*, *Spring Boot*, and *Spring Security* are trademarks of their respective owners.
