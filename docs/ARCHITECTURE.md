@@ -6,7 +6,7 @@ This document details the architectural components, request lifecycles, and secu
 
 ## 1. High-Level Component Overview
 
-SecureCode Lab is organized into decoupled layers following standard Spring Boot enterprise patterns: web presentation (Thymeleaf & controllers), security filter chain, business domain services, persistence repository, and asynchronous/event-driven security auditing.
+SecureCode Lab is organized into decoupled layers following standard Spring Boot enterprise patterns: web presentation (Thymeleaf & controllers), security filter chain, business domain services, persistence repository, and synchronous event-driven security auditing.
 
 ```mermaid
 graph TD
@@ -14,15 +14,15 @@ graph TD
     ReverseProxy --> FilterChain["Spring Security Filter Chain"]
     
     subgraph Security Layer
-        FilterChain --> RateLimitingFilter["RateLimitingFilter (Custom)"]
+        FilterChain --> HeaderWriterFilter["HeaderWriterFilter (CSP, XFO, HSTS, Referrer)"]
+        HeaderWriterFilter --> CsrfFilter["CsrfFilter (Spring Security)"]
+        CsrfFilter --> RateLimitingFilter["RateLimitingFilter (Custom)"]
         RateLimitingFilter --> RateLimiterService["RateLimiterService (In-Memory Sliding Window)"]
-        RateLimitingFilter --> CsrfFilter["CsrfFilter (Spring Security)"]
-        CsrfFilter --> AuthFilter["UsernamePasswordAuthenticationFilter / BasicAuthFilter"]
+        RateLimitingFilter --> AuthFilter["UsernamePasswordAuthenticationFilter / BasicAuthFilter"]
         AuthFilter --> AuthProvider["DaoAuthenticationProvider"]
         AuthProvider --> DatabaseUserDetailsService["DatabaseUserDetailsService"]
         AuthProvider --> PasswordEncoder["DelegatingPasswordEncoder (BCrypt)"]
-        AuthFilter --> HeaderWriterFilter["HeaderWriterFilter (CSP, XFO, HSTS, Referrer)"]
-        HeaderWriterFilter --> AuthorizationFilter["AuthorizationFilter (RBAC)"]
+        AuthFilter --> AuthorizationFilter["AuthorizationFilter (RBAC)"]
     end
 
     subgraph Application & Business Layer
@@ -52,37 +52,37 @@ graph TD
 ## 2. Spring Security Filter Chain & Request Lifecycle
 
 ### Actual Filter Chain Placement vs. Conceptual Flow
-Spring Security processes requests through a deterministic chain of filters. In SecureCode Lab, the custom `RateLimitingFilter` is explicitly inserted **before** `UsernamePasswordAuthenticationFilter`.
+Spring Security processes requests through a deterministic chain of filters. In SecureCode Lab, the custom `RateLimitingFilter` is explicitly inserted **before** `UsernamePasswordAuthenticationFilter`, which places it **after** `HeaderWriterFilter` and `CsrfFilter`.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Client
-    participant RLF as RateLimitingFilter
+    participant HWF as HeaderWriterFilter
     participant CSRF as CsrfFilter
+    participant RLF as RateLimitingFilter
     participant UPAF as UsernamePasswordAuthenticationFilter
     participant BAF as BasicAuthenticationFilter
-    participant HWF as HeaderWriterFilter
     participant AF as AuthorizationFilter
     participant MVC as DispatcherServlet / Controller
 
-    Client->>RLF: HTTP Request (e.g., POST /login)
-    Note over RLF: Acquires TrackerLease.<br/>Checks sliding-window limit & in-flight permits.
-    alt Rate Limit Exceeded (429)
-        RLF-->>Client: HTTP 429 Too Many Requests (Retry-After header)
-    else Admitted
-        RLF->>CSRF: Continue chain
-        Note over CSRF: Validates _csrf token for state-changing requests.
-        alt Invalid / Missing CSRF (403)
-            CSRF-->>Client: HTTP 403 Forbidden
-        else Valid CSRF
-            CSRF->>UPAF: Continue chain
+    Client->>HWF: HTTP Request (e.g., POST /login)
+    Note over HWF: Attaches CSP, Referrer-Policy, XFO, nosniff, HSTS, Cache-Control.
+    HWF->>CSRF: Continue chain
+    Note over CSRF: Validates _csrf token for state-changing requests.
+    alt Invalid / Missing CSRF (403)
+        CSRF-->>Client: HTTP 403 Forbidden (Quota Not Consumed)
+    else Valid CSRF or Safe Method
+        CSRF->>RLF: Continue chain
+        Note over RLF: Acquires TrackerLease.<br/>Checks sliding-window limit & in-flight permits.
+        alt Rate Limit Exceeded (429)
+            RLF-->>Client: HTTP 429 Too Many Requests (Retry-After header)
+        else Admitted
+            RLF->>UPAF: Continue chain
             Note over UPAF: If POST /login, extracts credentials and invokes Provider.
             UPAF->>BAF: Continue chain
             Note over BAF: If Authorization: Basic header, extracts credentials.
-            BAF->>HWF: Continue chain
-            Note over HWF: Attaches CSP, Referrer-Policy, XFO, nosniff, Cache-Control.
-            HWF->>AF: Continue chain
+            BAF->>AF: Continue chain
             Note over AF: Evaluates URL authorization rules (ROLE_USER, ROLE_ADMIN, permitAll).
             alt Access Denied (403)
                 AF-->>Client: AuditAccessDeniedHandler -> HTTP 403 Forbidden
@@ -265,7 +265,7 @@ graph LR
 
 ## 7. Security Audit Subsystem
 
-Security events are emitted asynchronously via Spring's `ApplicationEventPublisher` or synchronously from filter interceptors:
+Security events are emitted synchronously via Spring's `ApplicationEventPublisher` (captured by `AuthenticationAuditListener`) or invoked directly from filter interceptors and handlers:
 
 ```mermaid
 sequenceDiagram

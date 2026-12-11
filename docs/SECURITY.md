@@ -17,13 +17,13 @@ This document describes the defensive architecture and security controls impleme
 ### Implementation
 - `PasswordPolicyService`:
   - `validateRegistrationPolicy(username, password, confirmPassword)`: Validates that confirmation matches, rejects passwords matching username (case-insensitively), and enforces UTF-8 byte boundary.
-  - `validateUtf8ByteLength(password)`: Converts password to UTF-8 byte array (`getBytes(StandardCharsets.UTF_8)`) and rejects strings exceeding 72 bytes prior to encoding.
+  - `validateByteLength(password)`: Converts password to UTF-8 byte array (`getBytes(StandardCharsets.UTF_8)`) and rejects strings exceeding 72 bytes prior to encoding.
 - `RegistrationController.prepareErrorView`:
   - Explicitly nullifies `password` and `confirmPassword` from the model DTO and removes rejected field error values from Spring's `BindingResult`.
 
 ### Relevant Tests
 - `PasswordPolicyServiceTests` (12 unit tests): Verifies 71, 72, 73, and 80 byte inputs, multi-byte UTF-8 umlauts, confirmation mismatch, and username disparity.
-- `RegistrationIntegrationTests` (Password Byte Boundary Tests): HTTP integration tests confirming that 72-byte passwords succeed, while 73-byte and 80-byte passwords receive HTTP 200 with field error message `"Password exceeds maximum length of 72 UTF-8 bytes"`.
+- `RegistrationIntegrationTests` (Password Byte Boundary Tests): HTTP integration tests confirming that 72-byte passwords succeed, while 73-byte and 80-byte passwords receive HTTP 200 with field error message `"Password exceeds maximum allowed size of 72 UTF-8 bytes ..."`.
 
 ### What the Tests Establish
 - The 72-byte check executes *before* `passwordEncoder.encode()` is called.
@@ -187,7 +187,7 @@ This document describes the defensive architecture and security controls impleme
 - Emits structured key-value events to `org.securecode.lab.audit.SecurityAuditLogger`.
 
 ### Relevant Tests
-- `SecurityAuditLoggingTests` (14 tests): Verifies all event types, unit test of `sanitize()`, integration test of CRLF injection producing single sanitized log line, and assertion that no passwords or hashes appear in the audit stream.
+- `SecurityAuditLoggingTests` (14 tests): Verifies authentication, registration, and authorization audit events, unit test of `sanitize()`, integration test of CRLF injection producing a single sanitized log line, and assertion that no passwords or hashes appear in the audit stream (`SecurityAuditService` defines 9 total audit methods, including rate-limit events covered in `RateLimitingIntegrationTests`).
 
 ### What the Tests Establish
 - Newlines in usernames cannot create second log entries.

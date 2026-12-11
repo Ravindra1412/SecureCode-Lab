@@ -9,7 +9,6 @@ package org.securecode.lab.service;
 import org.securecode.lab.dto.RegistrationForm;
 import org.securecode.lab.entity.UserEntity;
 import org.securecode.lab.exception.DuplicateUsernameException;
-import org.securecode.lab.exception.PasswordPolicyException;
 import org.securecode.lab.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

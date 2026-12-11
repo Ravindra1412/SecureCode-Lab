@@ -112,8 +112,8 @@ All versions are actively managed via Gradle build configuration and Spring Boot
 | **Database Migrations** | Flyway Core | `11.7.2` | Version-controlled schema migrations (`V1__create_users_table.sql`) |
 | **Template Engine** | Thymeleaf Spring 6 | `3.1.5.RELEASE` | Server-side HTML rendering with contextual auto-escaping |
 | **Input Validation** | Jakarta Bean Validation / Hibernate | `8.0.3.Final` | Declarative DTO validation constraints (`@Size`, `@Pattern`, `@NotBlank`) |
-| **Logging Subsystem** | SLF4J / Logback | `1.5.34` | Structured security audit event emission |
-| **Test Framework** | JUnit 5 / Spring Security Test | `5.11.x` | Automated integration and unit testing framework |
+| **Logging Subsystem** | Logback / SLF4J | `1.5.34` / `2.0.18` | Structured security audit event emission |
+| **Test Framework** | JUnit 5 / Spring Security Test | `5.12.2` | Automated integration and unit testing framework |
 | **Build Automation** | Gradle Wrapper | `8.10.2` | Multi-platform build automation tool |
 
 ---
@@ -170,7 +170,7 @@ flowchart TD
     FormCSRF -- "Invalid Token" --> Form403["HTTP 403 Forbidden<br/>(No Quota Consumed)"]
     FormCSRF -- "Valid Token" --> LoginRate{"RateLimitingFilter<br/>Per-IP Quota & Concurrency<br/>(Max 5 Fails / 60s)"}
 
-    AuthTypeCheck -- "HTTP Basic Header" --> BasicCSRF{"CsrfFilter<br/>Safe Method (GET)?"}
+    AuthTypeCheck -- "HTTP Basic Header" --> BasicCSRF{"CsrfFilter<br/>Safe Method (GET) or Valid _csrf?"}
     BasicCSRF -- "Passed" --> LoginRate
 
     LoginRate -- "Exceeded (>=5 Fails / In-Flight Cap)" --> Login429["HTTP 429 Too Many Requests<br/>(Retry-After Header + Audit Event)"]
@@ -218,7 +218,7 @@ flowchart TD
     AdminRoleCheck -- "Yes (ROLE_ADMIN)" --> AdminAllow["AdminController.adminConsole()<br/>Log ADMIN_CONSOLE_ACCESS Event<br/>Render admin.html (200 OK)"]
 
     AuthFilter -- "Path: / (Home) or Any Other URL" --> AnyAuthCheck{"Is Client Authenticated?"}
-    AnyAuthCheck -- "No (Anonymous)" --> HomeRedir["302 Redirect to /login"]
+    AnyAuthCheck -- "No (Anonymous)" --> HomeRedir["Form: 302 Redirect to /login<br/>Basic: 401 Unauthorized Challenge"]
     AnyAuthCheck -- "Yes (ROLE_USER / ROLE_ADMIN)" --> HomeAllow["HomeController.showHomePage()<br/>Render index.html (200 OK)"]
 ```
 
@@ -710,6 +710,12 @@ The automated regression test suite was verified using Gradle:
 3. **Physical Reverse Proxy Network Verification:** Tomcat's `RemoteIpValve` configuration was verified via property loading and MockMvc socket simulation. Physical TCP packet inspection through external cloud load balancers was not performed in this local environment.
 4. **TLS Termination Offloading:** The application expects TLS termination to occur at an upstream reverse proxy or load balancer. `Strict-Transport-Security` and `Secure` cookie attributes are configured accordingly.
 5. **Side-Channel Timing Analysis:** While BCrypt hashing on nonexistent users is normalized by Spring Security's simulated password verification, physical nanosecond-level side-channel timing analysis was not performed.
+
+### Potential Future Enhancements
+- **Distributed Rate Limiting:** Externalize `RateLimiterService` state into a shared store (such as Redis) to enforce consistent per-IP quotas across horizontally scaled instances.
+- **Live PostgreSQL Integration CI:** Run the `postgres-test` profile in an automated CI pipeline against an ephemeral PostgreSQL 15+ container (e.g., via Testcontainers) to complement H2 compatibility-mode tests.
+- **Health & Readiness Endpoints:** Add restricted operational probes (such as Spring Boot Actuator health checks) for container orchestrators and reverse proxies.
+- **Centralized Audit Shipping & Strict Styles CSP:** Forward `SecurityAuditLogger` events to a centralized SIEM and replace inline validation styles in Thymeleaf templates so `style-src 'unsafe-inline'` can be removed from the Content Security Policy.
 
 ---
 
