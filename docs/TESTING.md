@@ -6,27 +6,41 @@ This document details the automated test suite of SecureCode Lab, test class res
 
 ## 1. Latest Verified Test Execution Results
 
-The automated test suite was verified cleanly using `.\gradlew.bat clean test`:
+The automated test suite was verified cleanly using:
 
-- **Total Tests Executed:** **153**
-- **Passed:** **153**
-- **Failed:** **0**
-- **Errors:** **0**
-- **Skipped / Ignored:** **0**
-- **Success Rate:** **100%**
-- **Execution Time:** ~47 seconds (full clean build & test execution ~2 minutes)
-- **Build Status:** `BUILD SUCCESSFUL`
+```powershell
+.\gradlew.bat clean test
+```
+
+Command outcome:
+
+```text
+BUILD SUCCESSFUL
+6 actionable tasks: 6 executed
+```
+
+Verified metrics from the generated XML reports in `build/test-results/test/`:
+
+| Metric | Result |
+|---|---:|
+| XML test report files | 50 |
+| Total tests | 155 |
+| Passed | 155 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Pass rate | 100% |
 
 > [!NOTE]
 > **Test Database Environment:**
-> These results were obtained using an isolated in-memory **H2 Database running in PostgreSQL compatibility mode** (`MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1`).
+> Standard tests execute against an isolated in-memory **H2 Database running in PostgreSQL compatibility mode** (`MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1`). `DevelopmentPersistenceTests` uses a temporary `@TempDir` H2 file to verify dev-profile restart persistence.
 > The test suite was **not** executed against a real, physical PostgreSQL server.
 
 ---
 
 ## 2. Test Suite Organization & Breakdown
 
-The test suite consists of 13 test classes in `src/test/java/org/securecode/lab/`:
+The test suite consists of 14 test classes in `src/test/java/org/securecode/lab/`:
 
 | Test Class | Category / Focus | Test Count | Status |
 |---|---|---|---|
@@ -42,15 +56,16 @@ The test suite consists of 13 test classes in `src/test/java/org/securecode/lab/
 | [`SecurityExploitValidationTests`](../src/test/java/org/securecode/lab/security/SecurityExploitValidationTests.java) | SQL injection probes, XSS view escaping, HTTP Parameter Pollution (HPP), username casing | 7 | PASS |
 | [`UserRepositoryTests`](../src/test/java/org/securecode/lab/repository/UserRepositoryTests.java) | Spring Data JPA persistence, unique constraints, duplicate rejection | 4 | PASS |
 | [`FlywayMigrationTests`](../src/test/java/org/securecode/lab/migration/FlywayMigrationTests.java) | Flyway migration validation against schema entity definition | 2 | PASS |
+| [`DevelopmentPersistenceTests`](../src/test/java/org/securecode/lab/bootstrap/DevelopmentPersistenceTests.java) | Persistent file-based dev H2 config and registered user login across restart | 2 | PASS |
 | [`SecureCodeLabApplicationTests`](../src/test/java/org/securecode/lab/SecureCodeLabApplicationTests.java) | Application bootstrap, content negotiation, development seed runner profile exclusion, basic auth | 6 | PASS |
-| **Total Test Count** | | **153** | **100% PASS** |
+| **Total Test Count** | | **155** | **100% PASS** |
 
 ---
 
 ## 3. How to Run the Tests
 
 ### Full Test Suite Execution
-To run all 153 tests:
+To run all 155 tests:
 
 **Linux / macOS:**
 ```bash
@@ -63,7 +78,13 @@ To run all 153 tests:
 ```
 
 ### Clean Re-execution (Bypassing Gradle Cache)
-To force all test tasks to execute without using cached test outputs:
+To perform a clean compile and full test execution without using cached test outputs:
+
+```powershell
+.\gradlew.bat clean test
+```
+
+You can also force re-execution of test tasks with:
 
 ```powershell
 .\gradlew.bat test --rerun-tasks
@@ -85,9 +106,33 @@ You can execute isolated test classes by specifying their fully qualified class 
 # Run Security Audit Logging Tests (14 tests)
 .\gradlew.bat test --tests "org.securecode.lab.audit.SecurityAuditLoggingTests"
 
-# Run Session & Browser Security Tests (16 tests)
+# Run Session & Browser Security Tests (18 tests)
 .\gradlew.bat test --tests "org.securecode.lab.security.SessionAndBrowserSecurityTests"
 ```
+
+### Test Report Locations & Inspection
+Gradle generates automated test reports in the following directories after test execution:
+
+- **XML Test Reports (JUnit format):** `build/test-results/test/` (`TEST-*.xml`)
+- **HTML Summary Report:** `build/reports/tests/test/index.html`
+
+To inspect the XML test results from PowerShell, summarize the `<testsuite>` attributes (`tests`, `failures`, `errors`, `skipped`) across all `TEST-*.xml` files in `build/test-results/test/`:
+
+```powershell
+Get-ChildItem .\build\test-results\test\TEST-*.xml | ForEach-Object {
+    $xml = [xml](Get-Content $_.FullName)
+    $s = $xml.testsuite
+    [PSCustomObject]@{
+        Suite    = $s.name
+        Tests    = [int]$s.tests
+        Failures = [int]$s.failures
+        Errors   = [int]$s.errors
+        Skipped  = [int]$s.skipped
+    }
+} | Format-Table -AutoSize
+```
+
+*(Note: Parent test classes containing JUnit 5 `@Nested` groups produce an outer `TEST-*.xml` file with `tests="0"` while each `@Nested` inner class emits its own XML file with the executed test counts.)*
 
 ---
 

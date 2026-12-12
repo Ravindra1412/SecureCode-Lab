@@ -3,12 +3,12 @@
 ![Java](https://img.shields.io/badge/Java-23-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6.5.11-6DB33F?logo=springsecurity&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-153%20Passing-brightgreen?logo=junit5&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-155%20Passing-brightgreen?logo=junit5&logoColor=white)
 ![License](https://img.shields.io/badge/License-Portfolio_Evaluation_%E2%80%94_All_Rights_Reserved-blue.svg)
 
 SecureCode Lab is an application security testing, research, and learning platform built with **Java 23**, **Spring Boot 3.5.16**, and **Spring Security 6.5.11**. It demonstrates defense-in-depth engineering practices, defensive programming patterns, and automated security verification.
 
-The platform provides a concrete implementation of database-backed authentication, role-based access control (RBAC), secure registration with BCrypt UTF-8 byte boundary enforcement, bounded-memory sliding-window rate limiting, structured security audit logging with CRLF injection neutralization, session fixation defense, synchronizer token CSRF protection, hardened browser security headers, and an automated regression test suite of **153 passing tests**.
+The platform provides a concrete implementation of database-backed authentication, role-based access control (RBAC), secure registration with BCrypt UTF-8 byte boundary enforcement, bounded-memory sliding-window rate limiting, structured security audit logging with CRLF injection neutralization, session fixation defense, synchronizer token CSRF protection, hardened browser security headers, and an automated regression test suite of **155 passing tests**.
 
 ---
 
@@ -299,7 +299,7 @@ flowchart TD
 
     subgraph Infra_Layer ["5. Configuration & Infrastructure Layer"]
         ProfileBase["application.properties (Base Config)"]
-        ProfileDev["application-dev.properties (H2, Dev Seeder)"]
+        ProfileDev["application-dev.properties (File-Based H2, Dev Seeder)"]
         ProfileProd["application-prod.properties (PostgreSQL, HTTPS Cookies)"]
         DevSeeder["DevelopmentDataInitializer (@Profile 'dev')"]
         DevSeeder -.->|Seed User| UserRepo
@@ -549,7 +549,7 @@ SecureCode-Lab/
 │   │   │       └── RegistrationService.java      # Orchestrates user creation and mass-assignment protection
 │   │   └── resources/
 │   │       ├── application.properties            # Base application configuration (Flyway, JPA validation)
-│   │       ├── application-dev.properties        # Development profile configuration (In-memory H2 database)
+│   │       ├── application-dev.properties        # Development profile configuration (Persistent file-based H2 database)
 │   │       ├── application-prod.properties       # Production profile configuration (PostgreSQL, HTTPS cookies)
 │   │       ├── db/migration/                     # Versioned Flyway SQL migration scripts
 │   │       │   └── V1__create_users_table.sql    # Schema migration creating app_users table and constraints
@@ -602,7 +602,7 @@ cd SecureCode-Lab
 ```
 
 ### Running with the Development Profile (`dev`)
-The development profile runs against an in-memory H2 database in PostgreSQL compatibility mode and automatically seeds a development user:
+The development profile runs against a persistent file-based H2 database in PostgreSQL compatibility mode (`jdbc:h2:file:./data/securecode_dev;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH`), storing local data at `./data/securecode_dev.mv.db` (ignored by Git) so registered accounts persist across application restarts without duplicating the seeded development user:
 
 **Linux / macOS:**
 ```bash
@@ -665,20 +665,21 @@ java -Dspring.profiles.active=prod -jar build/libs/securecode-lab-0.0.1-SNAPSHOT
 
 ## 13. Automated Testing & Verification Baseline
 
-The automated regression test suite was verified using Gradle:
+The automated regression test suite was cleanly verified using Gradle:
 
 ```powershell
-.\gradlew.bat test
+.\gradlew.bat clean test
 ```
 
 ### Verified Test Execution Summary
-- **Total Tests Executed:** **153**
-- **Passed:** **153**
+- **Build Result:** `BUILD SUCCESSFUL` (`6 actionable tasks: 6 executed`)
+- **XML Test Report Location:** `build/test-results/test/` (**50** XML report files)
+- **Total Tests Executed:** **155**
+- **Passed:** **155**
 - **Failed:** **0**
 - **Errors:** **0**
-- **Skipped / Ignored:** **0**
+- **Skipped:** **0**
 - **Success Rate:** **100%**
-- **Build Status:** `BUILD SUCCESSFUL`
 
 ### Test Suite Breakdown
 
@@ -686,6 +687,7 @@ The automated regression test suite was verified using Gradle:
 |---|---|:---:|---|
 | `org.securecode.lab` | `SecureCodeLabApplicationTests` | 6 | Context bootstrapping, profile isolation, unauthenticated routing, and credential flows. |
 | `org.securecode.lab.audit` | `SecurityAuditLoggingTests` | 14 | Authentication/authorization auditing, credential leakage prevention, and CRLF injection neutralization. |
+| `org.securecode.lab.bootstrap` | `DevelopmentPersistenceTests` | 2 | Persistent file-based dev H2 configuration and account survival across shutdown/restart. |
 | `org.securecode.lab.migration` | `FlywayMigrationTests` | 2 | Flyway schema migration execution and database constraint validation. |
 | `org.securecode.lab.ratelimit` | `RateLimitingIntegrationTests` | 25 | Sliding-window quotas (login/registration), concurrent permits, capacity saturation, and loopback limits. |
 | `org.securecode.lab.registration` | `RegistrationIntegrationTests` | 19 | Form validation, mass-assignment immunity, duplicate username handling, and UTF-8 byte boundary checks. |
@@ -697,16 +699,16 @@ The automated regression test suite was verified using Gradle:
 | `org.securecode.lab.security` | `SecurityExploitValidationTests` | 7 | HTTP parameter pollution, SQL injection probes, username casing/collisions, and XSS output escaping. |
 | `org.securecode.lab.security` | `SessionAndBrowserSecurityTests` | 18 | CSRF protection, HSTS, logout cookie deletion, security headers, cookie flags, and session fixation. |
 | `org.securecode.lab.service` | `PasswordPolicyServiceTests` | 12 | BCrypt 72 UTF-8 byte boundary unit tests, encoding delegation, and registration disparity rules. |
-| **Total** | **13 Test Classes** | **153** | **Full Automated Regression Coverage** |
+| **Total** | **14 Test Classes** | **155** | **Full Automated Regression Coverage** |
 
-*All 153 tests execute against an isolated in-memory H2 database in PostgreSQL compatibility mode.*
+*Standard tests execute against an isolated in-memory H2 database (`securecode_test`), while `DevelopmentPersistenceTests` verifies restart persistence against an isolated temporary H2 file (`@TempDir`); all tests use PostgreSQL compatibility mode.*
 
 ---
 
 ## 14. Known Technical Limitations
 
 1. **In-Memory Rate Limiting Scope:** The sliding-window rate limiter maintains tracking state in local JVM heap memory (`ConcurrentHashMap`). For multi-node horizontally scaled deployments, rate limiting must be backed by a distributed cache (such as Redis).
-2. **H2 vs. Physical PostgreSQL Nuances:** Automated regression tests execute against in-memory H2 in PostgreSQL compatibility mode. While this validates Flyway migrations and SQL constraints, physical connection pooling, transaction isolation, and lock contention must be verified on PostgreSQL 15+.
+2. **H2 vs. Physical PostgreSQL Nuances:** Automated regression tests execute against H2 in PostgreSQL compatibility mode (in-memory for standard suites and a temporary file for restart verification). While this validates Flyway migrations and SQL constraints, physical connection pooling, transaction isolation, and lock contention must be verified on PostgreSQL 15+.
 3. **Physical Reverse Proxy Network Verification:** Tomcat's `RemoteIpValve` configuration was verified via property loading and MockMvc socket simulation. Physical TCP packet inspection through external cloud load balancers was not performed in this local environment.
 4. **TLS Termination Offloading:** The application expects TLS termination to occur at an upstream reverse proxy or load balancer. `Strict-Transport-Security` and `Secure` cookie attributes are configured accordingly.
 5. **Side-Channel Timing Analysis:** While BCrypt hashing on nonexistent users is normalized by Spring Security's simulated password verification, physical nanosecond-level side-channel timing analysis was not performed.

@@ -26,7 +26,7 @@ SecureCode Lab provides three distinct Spring Boot runtime profiles:
 
 | Profile | Target Environment | Database Engine | Seed Data | Cookie Security | Error Detail |
 |---|---|---|---|---|---|
-| `dev` | Local developer workstation | In-Memory H2 (PostgreSQL mode) | Auto-seeds `user`/`password` | `Secure=false` (HTTP) | Messages enabled, trace on-param |
+| `dev` | Local developer workstation | File-based H2 (`./data/securecode_dev`, PostgreSQL mode) | Auto-seeds `user`/`password` once | `Secure=false` (HTTP) | Messages enabled, trace on-param |
 | `test` | Automated testing (Default) | In-Memory H2 (PostgreSQL mode) | Clean isolated tables | `Secure=false` | Suppression enabled |
 | `prod` | Realistic production deployment | External PostgreSQL 15+ | Disabled (No seeds) | `Secure=true` (HTTPS only) | Strict suppression (`never`) |
 
@@ -34,7 +34,12 @@ SecureCode Lab provides three distinct Spring Boot runtime profiles:
 
 ## 3. Local Development Mode (`dev`)
 
-In development mode, the application runs against an isolated, in-memory H2 database running in PostgreSQL compatibility mode (`MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE`). Flyway runs migrations automatically on startup, and `DevelopmentDataInitializer` seeds an initial user (`user` / `password`).
+In development mode, the application uses a persistent, file-based H2 database running in PostgreSQL compatibility mode, configured in `src/main/resources/application-dev.properties` (`jdbc:h2:file:./data/securecode_dev;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH`).
+
+- **Database storage location:** Stored under the project's `data` directory (`./data/securecode_dev.mv.db`, relative to the project root and ignored by Git via `.gitignore`).
+- **Persistence across restarts:** Flyway applies migrations on initial startup and Hibernate validates schema compatibility (`ddl-auto=validate`) without dropping tables. Registered development users remain available after stopping and restarting the application.
+- **Seed user safety:** `DevelopmentDataInitializer` checks `findByUsername("user")` before inserting, avoiding duplicate seed accounts on subsequent restarts.
+- **Single-instance file lock:** Only one application instance should access the embedded H2 database file at a time unless the JDBC connection configuration explicitly enables concurrent multi-process access. Back up `./data/securecode_dev.mv.db` before introducing new schema migrations (`V2__...`) or upgrading H2 major versions.
 
 ### Starting the Application
 
@@ -108,7 +113,7 @@ $env:FORWARDED_INTERNAL_PROXIES = "127\\.0\\.0\\.1|::1"
 
 ## 5. Running Automated Tests
 
-All tests execute against an isolated in-memory H2 database running in PostgreSQL compatibility mode:
+Standard automated tests execute against an isolated in-memory H2 database running in PostgreSQL compatibility mode (`MODE=PostgreSQL`), while `DevelopmentPersistenceTests` uses a temporary `@TempDir` H2 file to verify dev-profile restart persistence:
 
 **Run the Full Test Suite:**
 ```powershell
